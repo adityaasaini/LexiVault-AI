@@ -1,0 +1,59 @@
+# Production Profile (Render Zero-Cost Self-Contained Deployment)
+spring:
+  datasource:
+    url: jdbc:h2:mem:lexivaultdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+  # Google Gemini API (OpenAI-Compatible Endpoint via Google AI Studio)
+  ai:
+    openai:
+      api-key: ${GEMINI_API_KEY}
+      base-url: https://generativelanguage.googleapis.com/v1beta/openai
+      chat:
+        completions-path: /chat/completions
+        options:
+          model: ${GEMINI_CHAT_MODEL:gemini-2.5-flash}
+          temperature: 0.2
+      embedding:
+        embeddings-path: /embeddings
+        options:
+          model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
+
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 50MB
+
+# App Configurations
+app:
+  rag:
+    chunk-size: 700
+    top-k: 5
+    similarity-threshold: 0.0
+
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:*}
+    allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+    allowed-headers: "*"
+
+# JWT Configurations
+jwt:
+  secret: ${JWT_SECRET:lexivault-prod-jwt-secret-change-in-render-env-vars-256bit}
+  expiration: 3600000
+
+logging:
+  level:
+    org:
+      springframework:
+        ai:
+          chat:
+            client:
+              advisor: INFO
